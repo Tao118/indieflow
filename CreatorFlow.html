@@ -557,9 +557,66 @@ section{position:relative;z-index:0}
   }
   .reveal,.reveal-card{opacity:1 !important;filter:none !important;transform:none !important}
 }
+
+/* ============================================================
+   立即体验 — 加载遮罩
+   ============================================================ */
+.exp-overlay{
+  position:fixed;inset:0;z-index:9999;
+  background:rgba(252,250,247,0.92);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:20px;opacity:0;pointer-events:none;
+  transition:opacity .4s var(--ease-soft);
+}
+.exp-overlay.is-active{opacity:1;pointer-events:auto}
+.exp-spinner{
+  width:48px;height:48px;border-radius:50%;
+  border:3px solid rgba(200,150,62,0.2);
+  border-top-color:var(--gold-main);
+  animation:expSpin .8s linear infinite;
+}
+@keyframes expSpin{to{transform:rotate(360deg)}}
+.exp-text{
+  font-family:var(--font-display);font-size:1.15rem;font-weight:600;
+  color:var(--ink-title);letter-spacing:.02em;
+}
+.exp-subtext{
+  color:var(--ink-mute);font-size:.92rem;
+}
+.exp-error{
+  display:none;flex-direction:column;align-items:center;gap:16px;
+}
+.exp-error.show{display:flex}
+.exp-error-icon{font-size:2.4rem}
+.exp-error-msg{
+  color:var(--ink-body);font-size:.95rem;text-align:center;max-width:400px;line-height:1.6;
+}
+.exp-retry{
+  padding:10px 24px;border-radius:999px;font-size:.92rem;font-weight:600;
+  background:var(--grad-cta);color:#fff;cursor:pointer;border:none;
+  box-shadow:var(--glow-cta);transition:transform .3s var(--ease-soft);
+}
+.exp-retry:hover{transform:translateY(-2px)}
+.exp-btn-loading{pointer-events:none;opacity:.6}
 </style>
 </head>
 <body>
+
+<!-- 立即体验 — 加载遮罩 -->
+<div class="exp-overlay" id="expOverlay">
+  <div id="expLoading">
+    <div class="exp-spinner"></div>
+    <div class="exp-text">正在进入 CreatorFlow...</div>
+    <div class="exp-subtext">正在连接服务器，请稍候</div>
+  </div>
+  <div class="exp-error" id="expError">
+    <div class="exp-error-icon">⚠️</div>
+    <div class="exp-error-msg" id="expErrorMsg">无法连接到 CreatorFlow 服务，请检查网络或稍后重试</div>
+    <button class="exp-retry" id="expRetry">重试</button>
+  </div>
+</div>
 
 <!-- 背景特效 5 层 -->
 <div class="bg-aurora" aria-hidden="true"><span></span><span></span><span></span></div>
@@ -581,7 +638,7 @@ section{position:relative;z-index:0}
     <a href="#pricing">定价</a>
     <a href="#about">关于</a>
   </div>
-  <a href="#cta" class="btn btn-gold nav-cta beam">免费试用</a>
+  <a href="#" class="btn btn-gold nav-cta beam" id="nav-experience">立即体验</a>
   <button class="nav-toggle" id="navToggle" aria-label="菜单">☰</button>
 </nav>
 
@@ -594,7 +651,7 @@ section{position:relative;z-index:0}
     <h1 class="reveal para">你只管创作，剩下的交给 CreatorFlow</h1>
     <p class="sub reveal para">自媒体博主的全链路 AI 数字员工——从选题、创作、多平台分发到评论互动、商业变现、数据复盘，六大环节 7×24h 自动运转</p>
     <div class="hero-cta reveal para">
-      <a href="#cta" class="btn btn-gold btn-lg beam">免费试用</a>
+      <a href="#" class="btn btn-gold btn-lg beam" id="btn-experience">立即体验</a>
       <a href="#cta" class="btn btn-ghost btn-lg">预约演示</a>
     </div>
   </div>
@@ -859,7 +916,7 @@ section{position:relative;z-index:0}
             <li>基础互动回复</li>
             <li>周报数据</li>
           </ul>
-          <a href="#cta" class="btn btn-ghost" style="width:100%">立即开始</a>
+          <a href="#" class="btn btn-ghost exp-pricing-btn" style="width:100%">立即体验</a>
         </div>
       </div>
       <div class="glass-card reveal-card spotlight-card price-card featured beam">
@@ -876,7 +933,7 @@ section{position:relative;z-index:0}
             <li>商业变现辅助</li>
             <li>优先客服</li>
           </ul>
-          <a href="#cta" class="btn btn-gold" style="width:100%">立即开始</a>
+          <a href="#" class="btn btn-gold exp-pricing-btn" style="width:100%">立即体验</a>
         </div>
       </div>
       <div class="glass-card reveal-card spotlight-card price-card">
@@ -891,7 +948,7 @@ section{position:relative;z-index:0}
             <li>API接入</li>
             <li>专属客户经理</li>
           </ul>
-          <a href="#cta" class="btn btn-ghost" style="width:100%">立即开始</a>
+          <a href="#" class="btn btn-ghost exp-pricing-btn" style="width:100%">立即体验</a>
         </div>
       </div>
     </div>
@@ -938,7 +995,7 @@ section{position:relative;z-index:0}
       <h2>准备好把创作时间拿回来了吗？</h2>
       <p>加入 10,000+ 博主，把选题、分发、互动、复盘交给AI，把创造力还给自己</p>
       <div class="final-cta-cta">
-        <a href="#" class="btn btn-gold btn-lg beam">免费开始使用</a>
+        <a href="#" class="btn btn-gold btn-lg beam" id="btn-experience-final">立即体验</a>
         <a href="#" class="btn btn-ghost btn-lg">预约演示</a>
       </div>
     </div>
@@ -1331,6 +1388,148 @@ section{position:relative;z-index:0}
   window.addEventListener("resize", () => { resize(); });
   if(!reduceMotion) requestAnimationFrame(step);
   else { /* 降级：静态绘制一帧 */ step(); running=false; }
+
+  /* ============================================================
+     立即体验 — 导航到前端界面
+     ============================================================ */
+  const expOverlay = document.getElementById("expOverlay");
+  const expLoading = document.getElementById("expLoading");
+  const expError = document.getElementById("expError");
+  const expErrorMsg = document.getElementById("expErrorMsg");
+  const expRetry = document.getElementById("expRetry");
+
+  // 构建前端 URL：同主机 + :3000
+  function getFrontendUrl(){
+    const host = window.location.hostname;
+    return "http://" + host + ":3000";
+  }
+
+  // 显示加载遮罩
+  function showOverlay(){
+    expLoading.style.display = "flex";
+    expError.classList.remove("show");
+    expOverlay.classList.add("is-active");
+  }
+
+  // 隐藏遮罩
+  function hideOverlay(){
+    expOverlay.classList.remove("is-active");
+    // 重置按钮状态
+    document.querySelectorAll(".exp-btn-loading").forEach(b => b.classList.remove("exp-btn-loading"));
+  }
+
+  // 显示错误
+  function showError(msg){
+    expLoading.style.display = "none";
+    if(msg) expErrorMsg.textContent = msg;
+    expError.classList.add("show");
+  }
+
+  // 检测前端服务是否可用（通过 fetch 探测）
+  function checkFrontend(url){
+    return new Promise((resolve, reject) => {
+      const timeout = 5000;
+      const timer = setTimeout(() => {
+        reject(new Error("timeout"));
+      }, timeout);
+
+      fetch(url, { mode: "no-cors", cache: "no-cache" })
+        .then(() => {
+          clearTimeout(timer);
+          resolve();
+        })
+        .catch((err) => {
+          clearTimeout(timer);
+          // no-cors 模式下即使成功也可能抛错，用 img 探测作为后备
+          const img = new Image();
+          img.onload = () => { resolve(); };
+          img.onerror = () => { reject(err); };
+          img.src = url + "/favicon.ico?t=" + Date.now();
+          // 后备超时
+          setTimeout(() => {
+            if(img.onload) reject(new Error("img-timeout"));
+          }, 3000);
+        });
+    });
+  }
+
+  // 导航到前端
+  let isNavigating = false;
+  function navigateToFrontend(btn){
+    if(isNavigating) return;
+    isNavigating = true;
+
+    // 按钮加载状态
+    if(btn){
+      btn.classList.add("exp-btn-loading");
+      const originalText = btn.textContent;
+      btn.textContent = "连接中...";
+      btn.dataset.originalText = originalText;
+    }
+
+    showOverlay();
+    const url = getFrontendUrl();
+
+    // 探测前端服务
+    checkFrontend(url)
+      .then(() => {
+        // 探测成功，延迟 600ms 让用户看到加载动画
+        setTimeout(() => {
+          window.location.href = url;
+        }, 600);
+      })
+      .catch(() => {
+        // 探测失败，仍然尝试跳转（某些环境 no-cors 会误判）
+        // 给 1.5s 超时，如果页面没跳走则显示错误
+        const fallbackTimer = setTimeout(() => {
+          showError("无法连接到 CreatorFlow 前端服务（" + url + "），请确认：\n1. 服务已启动\n2. 端口 3000 已开放\n3. 网络连接正常");
+        }, 1500);
+
+        // 尝试直接跳转
+        window.location.href = url;
+
+        // 如果跳转成功，fallbackTimer 不会执行（页面已卸载）
+        // 如果跳转失败，fallbackTimer 会触发显示错误
+        setTimeout(() => {
+          clearTimeout(fallbackTimer);
+        }, 2000);
+      });
+  }
+
+  // 绑定所有"立即体验"按钮
+  const expButtons = document.querySelectorAll("#btn-experience, #nav-experience, #btn-experience-final, .exp-pricing-btn");
+  expButtons.forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      navigateToFrontend(btn);
+    });
+  });
+
+  // 重试按钮
+  expRetry.addEventListener("click", () => {
+    hideOverlay();
+    isNavigating = false;
+    // 恢复按钮文字
+    document.querySelectorAll(".exp-btn-loading").forEach(b => {
+      b.classList.remove("exp-btn-loading");
+      if(b.dataset.originalText) b.textContent = b.dataset.originalText;
+    });
+    // 重新尝试
+    setTimeout(() => navigateToFrontend(null), 300);
+  });
+
+  // ESC 关闭遮罩
+  document.addEventListener("keydown", (e) => {
+    if(e.key === "Escape" && expOverlay.classList.contains("is-active")){
+      hideOverlay();
+      isNavigating = false;
+      document.querySelectorAll(".exp-btn-loading").forEach(b => {
+        b.classList.remove("exp-btn-loading");
+        if(b.dataset.originalText) b.textContent = b.dataset.originalText;
+      });
+    }
+  });
 
 })();
 </script>
