@@ -1,0 +1,152 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+
+  /* 金色主题变量（与落地页一致） */
+  --gold-50: #faf5ec;
+  --gold-100: #f3e6cd;
+  --gold-200: #e7cd9b;
+  --gold-300: #d4a574;
+  --gold-400: #c8963e;
+  --gold-500: #b8862d;
+  --gold-600: #9a6f24;
+  --gold-700: #7a561c;
+
+  --ink-900: #1a1a1a;
+  --ink-700: #3d3d3d;
+  --ink-500: #6b6b6b;
+  --ink-300: #b8b8b8;
+  --ink-100: #e8e8e8;
+  --ink-50: #f7f7f7;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  margin: 0;
+  padding: 0;
+  background-color: var(--ink-50);
+  color: var(--ink-900);
+}
+
+@layer components {
+  /* 主按钮：金色实心 */
+  .btn-gold {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-sm font-medium text-white transition-all;
+    background: linear-gradient(135deg, var(--gold-400), var(--gold-500));
+    box-shadow: 0 2px 6px rgba(184, 134, 45, 0.25);
+  }
+  .btn-gold:hover {
+    background: linear-gradient(135deg, var(--gold-500), var(--gold-600));
+    box-shadow: 0 4px 12px rgba(184, 134, 45, 0.35);
+  }
+  .btn-gold:active {
+    transform: translateY(1px);
+  }
+  .btn-gold:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  /* 次按钮：描边幽灵 */
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg border px-4 py-2 text-sm font-medium transition-all;
+    border-color: var(--ink-300);
+    color: var(--ink-700);
+    background: transparent;
+  }
+  .btn-ghost:hover {
+    border-color: var(--gold-400);
+    color: var(--gold-500);
+    background: var(--gold-50);
+  }
+
+  /* 危险按钮 */
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-sm font-medium text-white transition-all;
+    background: #dc2626;
+  }
+  .btn-danger:hover {
+    background: #b91c1c;
+  }
+
+  /* 卡片 */
+  .card {
+    @apply rounded-xl border bg-white p-5 shadow-sm transition-shadow;
+    border-color: var(--ink-100);
+  }
+  .card:hover {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  }
+
+  /* 高亮卡片（待审批） */
+  .card-highlight {
+    @apply rounded-xl border-2 bg-white p-5 shadow-md;
+    border-color: var(--gold-400);
+    box-shadow: 0 4px 16px rgba(212, 165, 116, 0.25);
+  }
+
+  /* 输入框 */
+  .input {
+    @apply w-full rounded-lg border bg-white px-3 py-2 text-sm outline-none transition-colors;
+    border-color: var(--ink-100);
+  }
+  .input:focus {
+    border-color: var(--gold-400);
+    box-shadow: 0 0 0 3px rgba(212, 165, 116, 0.15);
+  }
+
+  /* 标签 */
+  .tag {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
+  }
+  .tag-gold {
+    background: var(--gold-50);
+    color: var(--gold-600);
+  }
+  .tag-gray {
+    background: var(--ink-100);
+    color: var(--ink-700);
+  }
+}
+
+@layer utilities {
+  /* 金色脉冲动画（当前阶段高亮） */
+  .pulse-gold {
+    animation: pulse-gold 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse-gold {
+    0%,
+    100% {
+      box-shadow: 0 0 0 0 rgba(212, 165, 116, 0.6);
+    }
+    50% {
+      box-shadow: 0 0 0 8px rgba(212, 165, 116, 0);
+    }
+  }
+
+  /* 爆款闪烁 */
+  .hot-blink {
+    animation: hot-blink 1.4s ease-in-out infinite;
+  }
+  @keyframes hot-blink {
+    0%,
+    100% {
+      background-color: rgba(220, 38, 38, 0.08);
+    }
+    50% {
+      background-color: rgba(220, 38, 38, 0.18);
+    }
+  }
+}
+
+/* 响应式断点辅助 */
+@media (max-width: 640px) {
+  .sidebar-mobile-hidden {
+    transform: translateX(-100%);
+  }
+}

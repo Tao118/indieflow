@@ -1,0 +1,73 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: celery-worker
+  namespace: creatorflow
+  labels:
+    app: creatorflow
+    component: celery-worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: creatorflow
+      component: celery-worker
+  template:
+    metadata:
+      labels:
+        app: creatorflow
+        component: celery-worker
+    spec:
+      containers:
+        - name: celery-worker
+          image: creatorflow/backend:latest
+          command: ["celery", "-A", "app.workers.celery_app", "worker", "--loglevel=info"]
+          envFrom:
+            - configMapRef:
+                name: creatorflow-config
+            - secretRef:
+                name: creatorflow-secret
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: 500m
+              memory: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: celery-beat
+  namespace: creatorflow
+  labels:
+    app: creatorflow
+    component: celery-beat
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: creatorflow
+      component: celery-beat
+  template:
+    metadata:
+      labels:
+        app: creatorflow
+        component: celery-beat
+    spec:
+      containers:
+        - name: celery-beat
+          image: creatorflow/backend:latest
+          command: ["celery", "-A", "app.workers.celery_app", "beat", "--loglevel=info"]
+          envFrom:
+            - configMapRef:
+                name: creatorflow-config
+            - secretRef:
+                name: creatorflow-secret
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 250m
+              memory: 512Mi

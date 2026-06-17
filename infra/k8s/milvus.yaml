@@ -1,0 +1,188 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: milvus
+  namespace: creatorflow
+  labels:
+    app: creatorflow
+    component: milvus
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: creatorflow
+      component: milvus
+  template:
+    metadata:
+      labels:
+        app: creatorflow
+        component: milvus
+    spec:
+      containers:
+        - name: milvus
+          image: milvusdb/milvus:v2.3.7
+          args: ["milvus", "run", "standalone"]
+          ports:
+            - containerPort: 19530
+              name: milvus
+            - containerPort: 9091
+              name: metrics
+          env:
+            - name: ETCD_ENDPOINTS
+              value: "etcd:2379"
+            - name: MINIO_ADDRESS
+              value: "minio:9000"
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+            limits:
+              cpu: 1000m
+              memory: 2Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: etcd
+  namespace: creatorflow
+  labels:
+    app: creatorflow
+    component: etcd
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: creatorflow
+      component: etcd
+  template:
+    metadata:
+      labels:
+        app: creatorflow
+        component: etcd
+    spec:
+      containers:
+        - name: etcd
+          image: quay.io/coreos/etcd:v3.5.5
+          command:
+            - etcd
+            - -advertise-client-urls=http://0.0.0.0:2379
+            - -listen-client-urls=http://0.0.0.0:2379
+            - --data-dir=/etcd
+          ports:
+            - containerPort: 2379
+              name: etcd
+          env:
+            - name: ETCD_AUTO_COMPACTION_MODE
+              value: "revision"
+            - name: ETCD_AUTO_COMPACTION_RETENTION
+              value: "1000"
+            - name: ETCD_QUOTA_BACKEND_BYTES
+              value: "4294967296"
+            - name: ETCD_SNAPSHOT_COUNT
+              value: "50000"
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: 500m
+              memory: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: minio
+  namespace: creatorflow
+  labels:
+    app: creatorflow
+    component: minio
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: creatorflow
+      component: minio
+  template:
+    metadata:
+      labels:
+        app: creatorflow
+        component: minio
+    spec:
+      containers:
+        - name: minio
+          image: minio/minio:latest
+          args: ["server", "/data"]
+          ports:
+            - containerPort: 9000
+              name: minio
+          env:
+            - name: MINIO_ROOT_USER
+              value: "minioadmin"
+            - name: MINIO_ROOT_PASSWORD
+              value: "minioadmin"
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: 500m
+              memory: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: milvus
+  namespace: creatorflow
+  labels:
+    app: creatorflow
+    component: milvus
+spec:
+  type: ClusterIP
+  ports:
+    - name: milvus
+      port: 19530
+      targetPort: 19530
+      protocol: TCP
+    - name: metrics
+      port: 9091
+      targetPort: 9091
+      protocol: TCP
+  selector:
+    app: creatorflow
+    component: milvus
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: etcd
+  namespace: creatorflow
+  labels:
+    app: creatorflow
+    component: etcd
+spec:
+  type: ClusterIP
+  ports:
+    - port: 2379
+      targetPort: 2379
+      protocol: TCP
+  selector:
+    app: creatorflow
+    component: etcd
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: minio
+  namespace: creatorflow
+  labels:
+    app: creatorflow
+    component: minio
+spec:
+  type: ClusterIP
+  ports:
+    - port: 9000
+      targetPort: 9000
+      protocol: TCP
+  selector:
+    app: creatorflow
+    component: minio

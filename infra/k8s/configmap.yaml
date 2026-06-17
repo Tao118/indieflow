@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: creatorflow-config
+  namespace: creatorflow
+  labels:
+    app: creatorflow
+data:
+  DATABASE_HOST: "postgres"
+  DATABASE_PORT: "5432"
+  DATABASE_NAME: "creatorflow"
+  REDIS_HOST: "redis"
+  REDIS_PORT: "6379"
+  MILVUS_HOST: "milvus"
+  MILVUS_PORT: "19530"
+  API_URL: "http://backend:8000"
