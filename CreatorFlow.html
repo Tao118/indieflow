@@ -1398,10 +1398,9 @@ section{position:relative;z-index:0}
   const expErrorMsg = document.getElementById("expErrorMsg");
   const expRetry = document.getElementById("expRetry");
 
-  // 构建前端 URL：同主机 + :3000
+  // 构建前端 URL：同站点 /dashboard 路径
   function getFrontendUrl(){
-    const host = window.location.hostname;
-    return "http://" + host + ":3000";
+    return "/dashboard";
   }
 
   // 显示加载遮罩
@@ -1425,34 +1424,6 @@ section{position:relative;z-index:0}
     expError.classList.add("show");
   }
 
-  // 检测前端服务是否可用（通过 fetch 探测）
-  function checkFrontend(url){
-    return new Promise((resolve, reject) => {
-      const timeout = 5000;
-      const timer = setTimeout(() => {
-        reject(new Error("timeout"));
-      }, timeout);
-
-      fetch(url, { mode: "no-cors", cache: "no-cache" })
-        .then(() => {
-          clearTimeout(timer);
-          resolve();
-        })
-        .catch((err) => {
-          clearTimeout(timer);
-          // no-cors 模式下即使成功也可能抛错，用 img 探测作为后备
-          const img = new Image();
-          img.onload = () => { resolve(); };
-          img.onerror = () => { reject(err); };
-          img.src = url + "/favicon.ico?t=" + Date.now();
-          // 后备超时
-          setTimeout(() => {
-            if(img.onload) reject(new Error("img-timeout"));
-          }, 3000);
-        });
-    });
-  }
-
   // 导航到前端
   let isNavigating = false;
   function navigateToFrontend(btn){
@@ -1470,30 +1441,10 @@ section{position:relative;z-index:0}
     showOverlay();
     const url = getFrontendUrl();
 
-    // 探测前端服务
-    checkFrontend(url)
-      .then(() => {
-        // 探测成功，延迟 600ms 让用户看到加载动画
-        setTimeout(() => {
-          window.location.href = url;
-        }, 600);
-      })
-      .catch(() => {
-        // 探测失败，仍然尝试跳转（某些环境 no-cors 会误判）
-        // 给 1.5s 超时，如果页面没跳走则显示错误
-        const fallbackTimer = setTimeout(() => {
-          showError("无法连接到 CreatorFlow 前端服务（" + url + "），请确认：\n1. 服务已启动\n2. 端口 3000 已开放\n3. 网络连接正常");
-        }, 1500);
-
-        // 尝试直接跳转
-        window.location.href = url;
-
-        // 如果跳转成功，fallbackTimer 不会执行（页面已卸载）
-        // 如果跳转失败，fallbackTimer 会触发显示错误
-        setTimeout(() => {
-          clearTimeout(fallbackTimer);
-        }, 2000);
-      });
+    // 同站点跳转，短暂加载动画后导航
+    setTimeout(() => {
+      window.location.href = url;
+    }, 800);
   }
 
   // 绑定所有"立即体验"按钮
