@@ -9,6 +9,8 @@ from app.memory.repositories import (
     StyleProfileRepository,
     TaskRepository,
     UserRepository,
+    VideoTrackingMetaRepository,
+    VideoTrackingRepository,
     hash_fan_id,
 )
 from app.memory.vector_store import MilvusStyleStore, vector_store
@@ -27,5 +29,7 @@ __all__ = [
     "ContentMetricRepository",
     "FanProfileRepository",
     "BrandDealRepository",
+    "VideoTrackingRepository",
+    "VideoTrackingMetaRepository",
     "hash_fan_id",
 ]

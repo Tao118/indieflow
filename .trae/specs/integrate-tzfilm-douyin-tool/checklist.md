@@ -1,0 +1,45 @@
+- [x] VideoTracking 和 VideoTrackingMeta 模型已创建，包含 platform 字段，支持多平台
+- [x] VideoStats 模型新增 platform 字段（douyin/xiaohongshu/bilibili）
+- [x] Alembic 迁移脚本可正常执行，表结构正确创建
+- [x] 预测引擎实现同期对比模型：历史倍率中位数 × CTR修正 × 互动修正 × 均时长修正
+- [x] 预测引擎按平台独立计算，不混用跨平台数据
+- [x] 置信度计算：<2h→25%, ≥24h→90%, 中间线性插值
+- [x] 预测层级分级正确：💎10万+ / 🥇5-10万 / 🥈2-5万 / 🥉1-2万 / 📦<1万
+- [x] 预测引擎单元测试覆盖：历史数据充足、历史数据不足、边界时间点、多平台独立计算
+- [x] RPA 数据采集器统一接口 collect_video_stats(platform, account) -> List[VideoStats]
+- [x] 抖音 RPA 采集器实现：Playwright → creator.douyin.com → 投稿列表 → 导出数据 → 解析
+- [x] 小红书 RPA 采集器实现：Playwright → creator.xiaohongshu.com → 数据分析 → 采集笔记数据
+- [x] B站 RPA 采集器实现：Playwright → member.bilibili.com → 创作首页 → 采集视频数据
+- [x] RPA 采集器实现登录态检测（JSON 错误文件 + 无文件下载两种失效模式）
+- [x] RPA 采集器实现下载文件 PK header 校验
+- [x] RPA 采集器失败时记录原因并通知，不阻塞工作流
+- [x] 各平台数据统一映射为标准 VideoStats 格式
+- [x] 评论 RPA 统一接口 export_comments / reply_comments
+- [x] 抖音评论 RPA 导出实现
+- [x] 小红书评论 RPA 导出实现
+- [x] B站评论 RPA 导出实现
+- [x] 多平台批量回复实现（逐条匹配→回复→发送，每批30条，随机延迟 3-8 秒）
+- [x] 飞书同步实现视频数据总览表 upsert
+- [x] 飞书同步过滤非公开状态视频
+- [x] 飞书同步实现追踪视频时间序列表 upsert
+- [x] 飞书同步支持三平台数据
+- [x] Telegram 通知支持四种类型：采集结果、爆款告警、登录过期、预测更新
+- [x] 复盘 Agent 数据采集支持三通道降级：API → RPA → 手动（三平台）
+- [x] 复盘 Agent 预测分析使用 prediction_engine 替代简单 2σ
+- [x] 复盘 Agent 采集完成后触发飞书同步和 Telegram 推送
+- [x] 互动 Agent 评论处理支持三通道降级：API → Playwright → 手动（三平台）
+- [x] API 端点已创建：启动视频追踪、查询预测数据、增长曲线、导出评论、批量回复、评论列表
+- [x] 前端评论管理页创建，支持按平台/视频筛选
+- [x] 前端评论管理页「RPA 导入评论」按钮连接后端 API
+- [x] 前端评论管理页「批量回复」按钮连接后端 API，显示实时进度
+- [x] 侧边栏新增「评论管理」导航项
+- [x] 数据复盘页展示预测概览卡片（缩略图、标题、平台、当前播放、预测播放、置信度、层级）
+- [x] 数据复盘页展示增长曲线图表（SVG 折线图，标注预测值和置信区间）
+- [x] 数据复盘页支持平台筛选 Tab（全部/抖音/小红书/B站）
+- [x] 设置页支持飞书凭证配置（APP_ID, APP_SECRET, BASE_TOKEN, TABLE_OVERVIEW, TABLE_TRACKING）
+- [x] 设置页支持 Telegram 配置（Bot Token, Chat ID）
+- [x] 设置页支持通知渠道开关
+- [x] 前端 api.ts 新增 predictionAPI、commentRpaAPI、notificationAPI
+- [x] .env.example 包含飞书和 Telegram 配置项
+- [x] 使用说明页面包含飞书同步、Telegram 通知、视频预测、评论 RPA 章节
+- [x] 所有新增模块有对应的单元测试

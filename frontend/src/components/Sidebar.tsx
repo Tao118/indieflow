@@ -20,6 +20,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: '/publish-plan', label: '发布计划', pageKey: 'publish-plan', icon: '③' },
   { href: '/rules', label: '规则配置', pageKey: 'rules', icon: '⚙' },
   { href: '/review', label: '数据复盘', pageKey: 'review', icon: '④' },
+  { href: '/comments', label: '评论管理', pageKey: 'comments', icon: '💬' },
   { href: '/guide', label: '使用说明', pageKey: 'guide', icon: '📖' },
   { href: '/settings', label: '设置', pageKey: 'settings', icon: '◐' },
 ];

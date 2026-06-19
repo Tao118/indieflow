@@ -252,3 +252,121 @@ export const memoryAPI = {
     return res.data;
   },
 };
+
+// ===== 视频预测 API =====
+export const predictionAPI = {
+  /** 启动视频追踪 */
+  async track(
+    platform: string,
+    title: string,
+  ): Promise<ApiResponse<unknown>> {
+    const res = await api.get<ApiResponse<unknown>>(
+      `/prediction/track/${platform}/${title}`,
+    );
+    return res.data;
+  },
+
+  /** 查询最新预测 */
+  async getLatest(platform?: string): Promise<ApiResponse<unknown>> {
+    const params = platform ? { platform } : {};
+    const res = await api.get<ApiResponse<unknown>>('/prediction/latest', {
+      params,
+    });
+    return res.data;
+  },
+
+  /** 查询增长曲线 */
+  async getGrowth(id: number): Promise<ApiResponse<unknown>> {
+    const res = await api.get<ApiResponse<unknown>>(
+      `/prediction/growth/${id}`,
+    );
+    return res.data;
+  },
+};
+
+// ===== 评论 RPA API =====
+export const commentRpaAPI = {
+  /** 导出评论 */
+  async exportComments(
+    platform: string,
+    videoTitle: string,
+  ): Promise<ApiResponse<unknown>> {
+    const res = await api.post<ApiResponse<unknown>>(
+      '/comments/rpa/export',
+      { platform, video_title: videoTitle },
+    );
+    return res.data;
+  },
+
+  /** 批量回复评论 */
+  async replyComments(
+    platform: string,
+    replies: unknown[],
+  ): Promise<ApiResponse<unknown>> {
+    const res = await api.post<ApiResponse<unknown>>('/comments/rpa/reply', {
+      platform,
+      replies,
+    });
+    return res.data;
+  },
+
+  /** 查询评论列表 */
+  async listComments(
+    platform?: string,
+    videoTitle?: string,
+  ): Promise<ApiResponse<unknown>> {
+    const params: Record<string, string> = {};
+    if (platform) params.platform = platform;
+    if (videoTitle) params.video_title = videoTitle;
+    const res = await api.get<ApiResponse<unknown>>('/comments/list', {
+      params,
+    });
+    return res.data;
+  },
+};
+
+// ===== 通知配置 API =====
+export const notificationAPI = {
+  /** 保存飞书配置 */
+  async saveFeishuConfig(config: {
+    app_id: string;
+    app_secret: string;
+    base_token: string;
+    table_overview: string;
+    table_tracking: string;
+  }): Promise<ApiResponse<unknown>> {
+    const res = await api.post<ApiResponse<unknown>>(
+      '/notifications/feishu/config',
+      config,
+    );
+    return res.data;
+  },
+
+  /** 保存 Telegram 配置 */
+  async saveTelegramConfig(config: {
+    bot_token: string;
+    chat_id: string;
+  }): Promise<ApiResponse<unknown>> {
+    const res = await api.post<ApiResponse<unknown>>(
+      '/notifications/telegram/config',
+      config,
+    );
+    return res.data;
+  },
+
+  /** 测试飞书连接 */
+  async testFeishu(): Promise<ApiResponse<unknown>> {
+    const res = await api.post<ApiResponse<unknown>>(
+      '/notifications/feishu/test',
+    );
+    return res.data;
+  },
+
+  /** 测试 Telegram 连接 */
+  async testTelegram(): Promise<ApiResponse<unknown>> {
+    const res = await api.post<ApiResponse<unknown>>(
+      '/notifications/telegram/test',
+    );
+    return res.data;
+  },
+};

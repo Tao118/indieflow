@@ -19,7 +19,11 @@ const SECTIONS: Section[] = [
   { id: 'platform-accounts', title: '八、平台账号接入指南', icon: '🔗' },
   { id: 'review', title: '九、数据复盘怎么用', icon: '④' },
   { id: 'settings', title: '十、设置与 API Key 配置', icon: '◐' },
-  { id: 'faq', title: '十一、常见问题 FAQ', icon: '❓' },
+  { id: 'feishu-sync', title: '十一、飞书数据同步', icon: '🗂️' },
+  { id: 'telegram-notify', title: '十二、Telegram 通知', icon: '✈️' },
+  { id: 'prediction', title: '十三、视频播放量预测', icon: '🔮' },
+  { id: 'comment-rpa', title: '十四、评论 RPA 管理', icon: '🤖' },
+  { id: 'faq', title: '十五、常见问题 FAQ', icon: '❓' },
 ];
 
 export default function GuidePage() {
@@ -883,13 +887,330 @@ export default function GuidePage() {
           </ul>
         </section>
 
-        {/* 十、FAQ */}
+        {/* 十一、飞书数据同步 */}
+        <section id="feishu-sync" className="mb-12 scroll-mt-8">
+          <h2
+            className="text-2xl font-bold mb-4 pb-2 border-b"
+            style={{ color: 'var(--ink-900)', borderColor: 'var(--gold-200)' }}
+          >
+            🗂️ 十一、飞书数据同步
+          </h2>
+
+          <h3 className="text-lg font-semibold mt-6 mb-3" style={{ color: 'var(--ink-900)' }}>
+            什么是飞书同步
+          </h3>
+          <p className="mb-4 leading-relaxed">
+            飞书数据同步会将你各平台视频的播放、互动等数据<strong>自动写入飞书多维表格</strong>，
+            方便你用飞书的视图、筛选、图表能力做二次分析，或与团队共享数据看板。
+            同步任务在复盘 Agent 采集数据后自动触发，无需手动操作。
+          </p>
+
+          <div
+            className="my-6 p-5 rounded-xl border-l-4"
+            style={{
+              backgroundColor: 'var(--gold-50)',
+              borderColor: 'var(--gold-400)',
+            }}
+          >
+            <div className="font-semibold mb-2" style={{ color: 'var(--gold-700)' }}>
+              💡 同步内容
+            </div>
+            <p className="text-sm" style={{ color: 'var(--ink-700)' }}>
+              数据会写入两张飞书多维表格：
+              <strong>视频数据总览表</strong>（每条视频一行，含播放/点赞/评论/分享等汇总指标）与
+              <strong>追踪视频时间序列表</strong>（按 1h/3h/24h/72h/7d 采集节点记录播放量变化，用于绘制增长曲线）。
+            </p>
+          </div>
+
+          <h3 className="text-lg font-semibold mt-6 mb-3" style={{ color: 'var(--ink-900)' }}>
+            配置步骤
+          </h3>
+          <ol className="list-decimal pl-6 mb-4 space-y-2 text-sm">
+            <li>
+              访问<a href="https://open.feishu.cn/app" target="_blank" rel="noopener noreferrer" className="underline" style={{ color: 'var(--gold-600)' }}>飞书开放平台</a>
+              →「创建企业自建应用」，记录 <strong>APP_ID</strong> 和 <strong>APP_SECRET</strong>
+            </li>
+            <li>在应用「权限管理」中开通多维表格读写权限（bitable:app、bitable:app:readonly 等）</li>
+            <li>在飞书中创建一个多维表格，从浏览器地址栏复制 <strong>BASE_TOKEN</strong>（即 app token 部分）</li>
+            <li>在多维表格内新建两张数据表，分别复制它们的 <strong>Table ID</strong>（对应总览表与追踪表）</li>
+            <li>
+              回到 CreatorFlow<strong>「设置」</strong>页面，找到<strong>「飞书数据同步」</strong>区域，
+              依次填入 APP_ID、APP_SECRET、BASE_TOKEN、总览表 ID、追踪表 ID
+            </li>
+            <li>点击「保存配置」，再点「测试连接」验证凭证是否可用</li>
+          </ol>
+
+          <h3 className="text-lg font-semibold mt-6 mb-3" style={{ color: 'var(--ink-900)' }}>
+            过滤规则
+          </h3>
+          <div
+            className="my-4 p-4 rounded-lg border-l-4"
+            style={{ borderColor: 'var(--gold-400)', backgroundColor: 'var(--gold-50)' }}
+          >
+            <p className="text-sm" style={{ color: 'var(--ink-700)' }}>
+              🚫 <strong>自动过滤非公开状态视频</strong>：仅同步公开可见的视频数据，
+              草稿、仅自己可见、审核中、已删除等状态的视频不会写入飞书表格，
+              避免脏数据污染报表。
+            </p>
+          </div>
+        </section>
+
+        {/* 十二、Telegram 通知 */}
+        <section id="telegram-notify" className="mb-12 scroll-mt-8">
+          <h2
+            className="text-2xl font-bold mb-4 pb-2 border-b"
+            style={{ color: 'var(--ink-900)', borderColor: 'var(--gold-200)' }}
+          >
+            ✈️ 十二、Telegram 通知
+          </h2>
+
+          <h3 className="text-lg font-semibold mt-6 mb-3" style={{ color: 'var(--ink-900)' }}>
+            什么是 Telegram 通知
+          </h3>
+          <p className="mb-4 leading-relaxed">
+            Telegram 通知会将 CreatorFlow 的<strong>关键事件实时推送到你的 Telegram 聊天</strong>，
+            让你不用打开后台也能第一时间掌握数据采集结果、爆款告警、登录态过期等动态。
+            可与飞书通知并行启用，按通知类型独立勾选渠道。
+          </p>
+
+          <h3 className="text-lg font-semibold mt-6 mb-3" style={{ color: 'var(--ink-900)' }}>
+            配置步骤
+          </h3>
+          <ol className="list-decimal pl-6 mb-4 space-y-2 text-sm">
+            <li>在 Telegram 中搜索 <code className="px-1 rounded" style={{ backgroundColor: 'var(--ink-100)' }}>@BotFather</code>，发送 <code className="px-1 rounded" style={{ backgroundColor: 'var(--ink-100)' }}>/newbot</code> 创建一个新 Bot</li>
+            <li>按提示设定 Bot 名称与用户名，BotFather 会返回 <strong>Bot Token</strong>（形如 <code className="px-1 rounded text-xs" style={{ backgroundColor: 'var(--ink-100)' }}>123456:ABC-DEF...</code>）</li>
+            <li>把你新建的 Bot 拉进要接收通知的群组（或直接与 Bot 私聊一次）</li>
+            <li>访问 <code className="px-1 rounded text-xs" style={{ backgroundColor: 'var(--ink-100)' }}>https://api.telegram.org/bot&lt;TOKEN&gt;/getUpdates</code>，从返回结果中找到 <strong>Chat ID</strong>（群组为负数，私聊为正数）</li>
+            <li>
+              回到 CreatorFlow<strong>「设置」</strong>页面，找到<strong>「Telegram 通知」</strong>区域，
+              填入 Bot Token 和 Chat ID
+            </li>
+            <li>点击「保存配置」，再点「测试连接」，你的 Telegram 会收到一条测试消息</li>
+          </ol>
+
+          <h3 className="text-lg font-semibold mt-6 mb-3" style={{ color: 'var(--ink-900)' }}>
+            通知类型
+          </h3>
+          <p className="mb-3 text-sm leading-relaxed">
+            可在设置页为以下通知类型独立勾选是否走 Telegram 渠道：
+          </p>
+          <div className="space-y-2 my-4 text-sm">
+            <div className="p-3 rounded-lg border" style={{ borderColor: 'var(--ink-100)' }}>
+              <strong style={{ color: 'var(--ink-900)' }}>📊 数据采集结果</strong>
+              <span style={{ color: 'var(--ink-600)' }}>：复盘 Agent 完成一轮数据采集后推送汇总</span>
+            </div>
+            <div className="p-3 rounded-lg border" style={{ borderColor: 'var(--ink-100)' }}>
+              <strong style={{ color: 'var(--ink-900)' }}>🔥 爆款告警</strong>
+              <span style={{ color: 'var(--ink-600)' }}>：内容互动速率突破 2σ 时即时推送，不错过任何一个爆款</span>
+            </div>
+            <div className="p-3 rounded-lg border" style={{ borderColor: 'var(--ink-100)' }}>
+              <strong style={{ color: 'var(--ink-900)' }}>🔑 登录态过期</strong>
+              <span style={{ color: 'var(--ink-600)' }}>：平台 Cookies/Token 失效时提醒重新接入，避免采集中断</span>
+            </div>
+            <div className="p-3 rounded-lg border" style={{ borderColor: 'var(--ink-100)' }}>
+              <strong style={{ color: 'var(--ink-900)' }}>🔮 预测更新</strong>
+              <span style={{ color: 'var(--ink-600)' }}>：视频最终播放量预测层级发生变化时推送，便于及时加投或追更</span>
+            </div>
+          </div>
+        </section>
+
+        {/* 十三、视频播放量预测 */}
+        <section id="prediction" className="mb-12 scroll-mt-8">
+          <h2
+            className="text-2xl font-bold mb-4 pb-2 border-b"
+            style={{ color: 'var(--ink-900)', borderColor: 'var(--gold-200)' }}
+          >
+            🔮 十三、视频播放量预测
+          </h2>
+
+          <h3 className="text-lg font-semibold mt-6 mb-3" style={{ color: 'var(--ink-900)' }}>
+            预测原理
+          </h3>
+          <p className="mb-3 leading-relaxed">
+            预测引擎采用<strong>同期对比模型</strong>，基于你同平台历史视频的播放曲线推算新视频的最终播放量：
+          </p>
+          <div
+            className="my-4 p-4 rounded-lg"
+            style={{ backgroundColor: 'var(--ink-50)' }}
+          >
+            <p className="text-sm font-mono text-center" style={{ color: 'var(--ink-900)' }}>
+              预测最终 = 当前播放 × 同期倍率中位数 × CTR修正 × 互动修正 × 均时长修正
+            </p>
+          </div>
+          <ul className="list-disc pl-6 mb-4 space-y-1 text-sm">
+            <li><strong>同期倍率中位数</strong>：查找同平台、相近发布时长的历史视频，计算它们从当前时间点到最终的播放增长倍率，取中位数</li>
+            <li><strong>CTR 修正</strong>：用当前视频 5 秒完播率与同期视频做百分位对比，CTR 越高修正系数越大</li>
+            <li><strong>互动修正</strong>：基于点赞、评论、分享等互动率与同期视频对比</li>
+            <li><strong>均时长修正</strong>：基于平均观看时长与同期视频对比</li>
+          </ul>
+          <p className="text-xs" style={{ color: 'var(--ink-500)' }}>
+            ⚠️ 跨平台数据不混用，每个平台独立计算同期倍率与修正因子
+          </p>
+
+          <h3 className="text-lg font-semibold mt-6 mb-3" style={{ color: 'var(--ink-900)' }}>
+            置信度说明
+          </h3>
+          <p className="mb-3 text-sm leading-relaxed">
+            置信度反映预测结果的可靠程度，随视频发布时长增长而提升：
+          </p>
+          <div className="space-y-2 my-4 text-sm">
+            <div className="p-3 rounded-lg" style={{ backgroundColor: '#fef2f2' }}>
+              <strong style={{ color: '#b91c1c' }}>发布 &lt; 2h</strong>
+              <span style={{ color: 'var(--ink-600)' }}>：置信度 25%，数据样本过少，仅供极早期参考</span>
+            </div>
+            <div className="p-3 rounded-lg" style={{ backgroundColor: 'var(--gold-50)' }}>
+              <strong style={{ color: 'var(--gold-700)' }}>2h ≤ 时长 &lt; 24h</strong>
+              <span style={{ color: 'var(--ink-600)' }}>：置信度在 25% ~ 90% 之间线性插值</span>
+            </div>
+            <div className="p-3 rounded-lg" style={{ backgroundColor: '#f0fdf4' }}>
+              <strong style={{ color: '#15803d' }}>发布 ≥ 24h</strong>
+              <span style={{ color: 'var(--ink-600)' }}>：置信度 90%，曲线已趋稳定，预测可信度高</span>
+            </div>
+          </div>
+
+          <h3 className="text-lg font-semibold mt-6 mb-3" style={{ color: 'var(--ink-900)' }}>
+            预测层级
+          </h3>
+          <p className="mb-3 text-sm leading-relaxed">
+            根据预测最终播放量，系统会将视频归入以下层级，便于一眼识别潜力股：
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 my-4 text-sm">
+            <div className="p-3 rounded-lg border" style={{ borderColor: 'var(--ink-100)' }}>
+              <span className="text-lg mr-2">💎</span>
+              <strong style={{ color: 'var(--ink-900)' }}>10 万+</strong>
+              <span style={{ color: 'var(--ink-600)' }}>：超级爆款，建议立即加投追热度</span>
+            </div>
+            <div className="p-3 rounded-lg border" style={{ borderColor: 'var(--ink-100)' }}>
+              <span className="text-lg mr-2">🥇</span>
+              <strong style={{ color: 'var(--ink-900)' }}>5-10 万</strong>
+              <span style={{ color: 'var(--ink-600)' }}>：爆款，可考虑追加同类选题</span>
+            </div>
+            <div className="p-3 rounded-lg border" style={{ borderColor: 'var(--ink-100)' }}>
+              <span className="text-lg mr-2">🥈</span>
+              <strong style={{ color: 'var(--ink-900)' }}>2-5 万</strong>
+              <span style={{ color: 'var(--ink-600)' }}>：良好表现，正常运营</span>
+            </div>
+            <div className="p-3 rounded-lg border" style={{ borderColor: 'var(--ink-100)' }}>
+              <span className="text-lg mr-2">🥉</span>
+              <strong style={{ color: 'var(--ink-900)' }}>1-2 万</strong>
+              <span style={{ color: 'var(--ink-600)' }}>：中等表现，复盘优化空间</span>
+            </div>
+            <div className="p-3 rounded-lg border" style={{ borderColor: 'var(--ink-100)' }}>
+              <span className="text-lg mr-2">📦</span>
+              <strong style={{ color: 'var(--ink-900)' }}>&lt; 1 万</strong>
+              <span style={{ color: 'var(--ink-600)' }}>：长尾内容，建议归因后调整选题方向</span>
+            </div>
+          </div>
+
+          <h3 className="text-lg font-semibold mt-6 mb-3" style={{ color: 'var(--ink-900)' }}>
+            使用方式
+          </h3>
+          <div
+            className="my-4 p-4 rounded-lg border-l-4"
+            style={{ borderColor: 'var(--gold-400)', backgroundColor: 'var(--gold-50)' }}
+          >
+            <p className="text-sm" style={{ color: 'var(--ink-700)' }}>
+              进入<strong>「数据复盘」</strong>页面，切换到「播放量预测」视图，
+              即可看到每条视频的<strong>预测卡片</strong>（含当前播放、预测最终、置信度、层级标识）
+              与<strong>增长曲线</strong>（含历史采集点与预测终点的虚线延伸）。
+              点击卡片可查看完整的增长曲线图。
+            </p>
+          </div>
+        </section>
+
+        {/* 十四、评论 RPA 管理 */}
+        <section id="comment-rpa" className="mb-12 scroll-mt-8">
+          <h2
+            className="text-2xl font-bold mb-4 pb-2 border-b"
+            style={{ color: 'var(--ink-900)', borderColor: 'var(--gold-200)' }}
+          >
+            🤖 十四、评论 RPA 管理
+          </h2>
+
+          <h3 className="text-lg font-semibold mt-6 mb-3" style={{ color: 'var(--ink-900)' }}>
+            什么是评论 RPA
+          </h3>
+          <p className="mb-4 leading-relaxed">
+            评论 RPA 通过<strong>浏览器自动化（Playwright）</strong>模拟真人在各平台创作者中心操作，
+            实现<strong>评论批量导出</strong>与<strong>批量回复</strong>。
+            适用于无官方评论 API 或 API 权限不足的平台，让互动 Agent 也能闭环执行回复任务。
+          </p>
+
+          <h3 className="text-lg font-semibold mt-6 mb-3" style={{ color: 'var(--ink-900)' }}>
+            支持平台
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 my-4">
+            <div className="p-4 rounded-lg border" style={{ borderColor: 'var(--ink-100)' }}>
+              <div className="flex items-center gap-2 mb-2">
+                <span className="text-lg">🎵</span>
+                <span className="font-semibold text-sm" style={{ color: 'var(--ink-900)' }}>抖音</span>
+              </div>
+              <p className="text-xs" style={{ color: 'var(--ink-600)' }}>通过抖音创作者中心评论管理页操作</p>
+            </div>
+            <div className="p-4 rounded-lg border" style={{ borderColor: 'var(--ink-100)' }}>
+              <div className="flex items-center gap-2 mb-2">
+                <span className="text-lg">📕</span>
+                <span className="font-semibold text-sm" style={{ color: 'var(--ink-900)' }}>小红书</span>
+              </div>
+              <p className="text-xs" style={{ color: 'var(--ink-600)' }}>通过小红书创作者中心评论管理页操作</p>
+            </div>
+            <div className="p-4 rounded-lg border" style={{ borderColor: 'var(--ink-100)' }}>
+              <div className="flex items-center gap-2 mb-2">
+                <span className="text-lg">📺</span>
+                <span className="font-semibold text-sm" style={{ color: 'var(--ink-900)' }}>B站</span>
+              </div>
+              <p className="text-xs" style={{ color: 'var(--ink-600)' }}>通过哔哩哔哩创作中心评论管理页操作</p>
+            </div>
+          </div>
+
+          <h3 className="text-lg font-semibold mt-6 mb-3" style={{ color: 'var(--ink-900)' }}>
+            使用步骤
+          </h3>
+          <ol className="list-decimal pl-6 mb-4 space-y-2 text-sm">
+            <li>进入<strong>「评论管理」</strong>页面，右上角点击<strong>「RPA 导入评论」</strong>按钮</li>
+            <li>在弹窗中选择目标平台（抖音 / 小红书 / B站），输入要导入评论的视频标题</li>
+            <li>RPA 会自动打开对应平台创作者中心，搜索视频并导出全部评论</li>
+            <li>评论列表加载完成后，勾选需要回复的评论（支持多选）</li>
+            <li>点击<strong>「批量回复」</strong>，AI 会根据评论内容自动生成个性化回复草稿</li>
+            <li>可在弹窗中预览并微调每条回复，确认后点击<strong>「批量发送」</strong>，RPA 逐条模拟人工发送</li>
+          </ol>
+
+          <h3 className="text-lg font-semibold mt-6 mb-3" style={{ color: 'var(--ink-900)' }}>
+            注意事项
+          </h3>
+          <div className="space-y-2 my-4 text-sm">
+            <div className="p-3 rounded-lg" style={{ backgroundColor: '#fef3c7' }}>
+              <strong style={{ color: '#b45309' }}>📦 批次上限</strong>
+              <span style={{ color: 'var(--ink-600)' }}>：每批最多 30 条回复，超出部分自动截断，需分批执行</span>
+            </div>
+            <div className="p-3 rounded-lg" style={{ backgroundColor: '#fef3c7' }}>
+              <strong style={{ color: '#b45309' }}>⏱️ 模拟人工频率</strong>
+              <span style={{ color: 'var(--ink-600)' }}>：回复间隔 2-8 秒随机、打字逐字符+随机停顿、鼠标走贝塞尔曲线</span>
+            </div>
+            <div className="p-3 rounded-lg" style={{ backgroundColor: '#fef3c7' }}>
+              <strong style={{ color: '#b45309' }}>🛡️ 避免风控</strong>
+              <span style={{ color: 'var(--ink-600)' }}>：每日上限 100 次操作，首次使用前需在对应平台扫码登录一次以建立登录态</span>
+            </div>
+          </div>
+
+          <div
+            className="my-4 p-4 rounded-lg"
+            style={{ backgroundColor: 'var(--ink-50)' }}
+          >
+            <p className="text-sm" style={{ color: 'var(--ink-600)' }}>
+              💡 <strong>降级机制</strong>：若 RPA 操作失败（如登录态过期、页面改版），
+              系统会生成半自动任务，你手动操作后 Agent 通过截图 OCR 确认结果，确保互动不中断。
+            </p>
+          </div>
+        </section>
+
+        {/* 十五、FAQ */}
         <section id="faq" className="mb-12 scroll-mt-8">
           <h2
             className="text-2xl font-bold mb-4 pb-2 border-b"
             style={{ color: 'var(--ink-900)', borderColor: 'var(--gold-200)' }}
           >
-            ❓ 十一、常见问题 FAQ
+            ❓ 十五、常见问题 FAQ
           </h2>
 
           <div className="space-y-4 my-4">

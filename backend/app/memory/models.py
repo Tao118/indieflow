@@ -345,3 +345,81 @@ class TeamPermission(Base):
     granted_at: Mapped[datetime] = mapped_column(
         DateTime, server_default=func.now(), nullable=False
     )
+
+
+# ===========================================================================
+# 视频追踪与统计
+# ===========================================================================
+class VideoStats(Base):
+    """视频统计快照。
+
+    platform 用于区分不同平台数据：douyin / xiaohongshu / bilibili。
+    每条记录为某视频在某一时刻的统计快照。
+    """
+
+    __tablename__ = "video_stats"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    platform: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
+    video_title: Mapped[str] = mapped_column(String(256), nullable=False)
+    video_url: Mapped[Optional[str]] = mapped_column(String(512), nullable=True)
+    plays: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    likes: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    comments: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    shares: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    favorites: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    recorded_at: Mapped[datetime] = mapped_column(
+        DateTime, server_default=func.now(), nullable=False
+    )
+
+
+class VideoTracking(Base):
+    """视频追踪数据点。
+
+    platform: douyin / xiaohongshu / bilibili。
+    记录视频发布后各时间检查点的播放与互动数据，以及预测指标。
+    """
+
+    __tablename__ = "video_tracking"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    platform: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
+    video_title: Mapped[str] = mapped_column(String(256), nullable=False)
+    publish_date: Mapped[str] = mapped_column(String(32), nullable=False)
+    checkpoint_time: Mapped[datetime] = mapped_column(
+        DateTime, server_default=func.now(), nullable=False
+    )
+    hours_since_publish: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+    plays: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    likes: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    comments: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    shares: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    favorites: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    ctr5s: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    avg_duration_sec: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    engagement_rate: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+    plays_per_hour: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+    cumulative_growth: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    predicted_final_plays: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    predicted_tier: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
+    confidence: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+
+
+class VideoTrackingMeta(Base):
+    """视频追踪元信息。
+
+    platform: douyin / xiaohongshu / bilibili。
+    记录某视频追踪任务的起始状态与基线数据，tracking_active 控制是否继续追踪。
+    """
+
+    __tablename__ = "video_tracking_meta"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    platform: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
+    video_title: Mapped[str] = mapped_column(String(256), nullable=False)
+    publish_date: Mapped[str] = mapped_column(String(32), nullable=False)
+    tracking_started: Mapped[datetime] = mapped_column(
+        DateTime, server_default=func.now(), nullable=False
+    )
+    baseline_plays: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    tracking_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)

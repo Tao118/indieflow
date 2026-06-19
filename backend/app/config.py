@@ -32,5 +32,12 @@ class Settings(BaseSettings):
     # 用于加密博主自备 API Key
     ENCRYPTION_KEY: str = "change-this-32-byte-hex-key"
 
+    # 飞书多维表格同步
+    FEISHU_APP_ID: str = ""
+    FEISHU_APP_SECRET: str = ""
+    FEISHU_BASE_TOKEN: str = ""
+    FEISHU_TABLE_OVERVIEW: str = ""
+    FEISHU_TABLE_TRACKING: str = ""
+
 
 settings = Settings()

@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { memoryAPI, platformAuthAPI } from '@/lib/api';
+import { memoryAPI, notificationAPI, platformAuthAPI } from '@/lib/api';
 
 const DEMO_USER_ID = 1;
 
@@ -163,6 +163,36 @@ export default function SettingsPage() {
   const [platformStates, setPlatformStates] = useState<Record<string, PlatformState>>({});
   const [loadingPlatforms, setLoadingPlatforms] = useState(false);
   const [oauthSuccessMsg, setOauthSuccessMsg] = useState<string | null>(null);
+
+  // ===== 通知渠道：飞书配置 =====
+  const [feishuConfig, setFeishuConfig] = useState({
+    app_id: '',
+    app_secret: '',
+    base_token: '',
+    table_overview: '',
+    table_tracking: '',
+  });
+  const [savingFeishu, setSavingFeishu] = useState(false);
+  const [testingFeishu, setTestingFeishu] = useState(false);
+  const [feishuMsg, setFeishuMsg] = useState<{ ok: boolean; message: string } | null>(null);
+
+  // ===== 通知渠道：Telegram 配置 =====
+  const [telegramConfig, setTelegramConfig] = useState({
+    bot_token: '',
+    chat_id: '',
+  });
+  const [savingTelegram, setSavingTelegram] = useState(false);
+  const [testingTelegram, setTestingTelegram] = useState(false);
+  const [telegramMsg, setTelegramMsg] = useState<{ ok: boolean; message: string } | null>(null);
+
+  // ===== 通知类型开关（飞书 / Telegram 各一个） =====
+  // key: 通知类型；value: { feishu, telegram } 是否启用
+  const [notifySwitches, setNotifySwitches] = useState<Record<string, { feishu: boolean; telegram: boolean }>>({
+    data_collection: { feishu: false, telegram: false },
+    hot_alert: { feishu: true, telegram: false },
+    login_expired: { feishu: true, telegram: true },
+    prediction_update: { feishu: false, telegram: false },
+  });
 
   // 扫码轮询定时器（按平台 id 维护）
   const qrcodeTimersRef = useRef<
@@ -631,6 +661,103 @@ export default function SettingsPage() {
       [platformId]: { ...prev[platformId], wizardStep: 0, wizardError: null, testResult: null },
     }));
   }, [clearQrcodeTimers]);
+
+  // ===== 通知渠道：保存飞书配置 =====
+  const handleSaveFeishu = useCallback(async () => {
+    if (!feishuConfig.app_id.trim() || !feishuConfig.app_secret.trim()) {
+      setFeishuMsg({ ok: false, message: '请填写 APP_ID 和 APP_SECRET' });
+      return;
+    }
+    setSavingFeishu(true);
+    setFeishuMsg(null);
+    try {
+      await notificationAPI.saveFeishuConfig(feishuConfig);
+      setFeishuMsg({ ok: true, message: '飞书配置已保存' });
+      setTimeout(() => setFeishuMsg(null), 3000);
+    } catch (err) {
+      setFeishuMsg({
+        ok: false,
+        message: err instanceof Error ? err.message : '保存失败',
+      });
+    } finally {
+      setSavingFeishu(false);
+    }
+  }, [feishuConfig]);
+
+  // ===== 通知渠道：测试飞书连接 =====
+  const handleTestFeishu = useCallback(async () => {
+    setTestingFeishu(true);
+    setFeishuMsg(null);
+    try {
+      const res = await notificationAPI.testFeishu();
+      const data = res.data as { ok?: boolean; message?: string };
+      setFeishuMsg({
+        ok: data?.ok !== false,
+        message: data?.message || '连接成功',
+      });
+    } catch (err) {
+      setFeishuMsg({
+        ok: false,
+        message: err instanceof Error ? err.message : '连接失败',
+      });
+    } finally {
+      setTestingFeishu(false);
+    }
+  }, []);
+
+  // ===== 通知渠道：保存 Telegram 配置 =====
+  const handleSaveTelegram = useCallback(async () => {
+    if (!telegramConfig.bot_token.trim() || !telegramConfig.chat_id.trim()) {
+      setTelegramMsg({ ok: false, message: '请填写 Bot Token 和 Chat ID' });
+      return;
+    }
+    setSavingTelegram(true);
+    setTelegramMsg(null);
+    try {
+      await notificationAPI.saveTelegramConfig(telegramConfig);
+      setTelegramMsg({ ok: true, message: 'Telegram 配置已保存' });
+      setTimeout(() => setTelegramMsg(null), 3000);
+    } catch (err) {
+      setTelegramMsg({
+        ok: false,
+        message: err instanceof Error ? err.message : '保存失败',
+      });
+    } finally {
+      setSavingTelegram(false);
+    }
+  }, [telegramConfig]);
+
+  // ===== 通知渠道：测试 Telegram 连接 =====
+  const handleTestTelegram = useCallback(async () => {
+    setTestingTelegram(true);
+    setTelegramMsg(null);
+    try {
+      const res = await notificationAPI.testTelegram();
+      const data = res.data as { ok?: boolean; message?: string };
+      setTelegramMsg({
+        ok: data?.ok !== false,
+        message: data?.message || '连接成功',
+      });
+    } catch (err) {
+      setTelegramMsg({
+        ok: false,
+        message: err instanceof Error ? err.message : '连接失败',
+      });
+    } finally {
+      setTestingTelegram(false);
+    }
+  }, []);
+
+  // ===== 通知类型开关切换 =====
+  const handleToggleNotifySwitch = useCallback(
+    (key: string, channel: 'feishu' | 'telegram') => {
+      setNotifySwitches((prev) => ({
+        ...prev,
+        [key]: { ...prev[key], [channel]: !prev[key][channel] },
+      }));
+    },
+    [],
+  );
 
   return (
     <div className="space-y-6">
@@ -1149,6 +1276,408 @@ export default function SettingsPage() {
               </div>
             );
           })}
+        </div>
+      </section>
+
+      {/* 通知渠道 */}
+      <section className="card">
+        <h2 className="text-sm font-semibold" style={{ color: 'var(--ink-700)' }}>
+          通知渠道
+        </h2>
+        <p className="mt-1 text-xs" style={{ color: 'var(--ink-500)' }}>
+          配置飞书与 Telegram，用于接收数据采集、爆款告警等推送通知
+        </p>
+
+        <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+          {/* ===== 飞书配置卡片 ===== */}
+          <div
+            className="rounded-xl border p-4"
+            style={{ borderColor: 'var(--gold-200)', backgroundColor: 'var(--gold-50)' }}
+          >
+            <div className="mb-3 flex items-center gap-2">
+              <span
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-base"
+                style={{ backgroundColor: 'var(--gold-100)' }}
+              >
+                🐦
+              </span>
+              <div>
+                <div className="text-sm font-semibold" style={{ color: 'var(--ink-900)' }}>
+                  飞书
+                </div>
+                <div className="text-[10px]" style={{ color: 'var(--ink-500)' }}>
+                  多维表格推送 · 应用凭证
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <div>
+                <label className="text-xs font-medium" style={{ color: 'var(--ink-700)' }}>
+                  APP_ID
+                </label>
+                <input
+                  type="text"
+                  value={feishuConfig.app_id}
+                  onChange={(e) => setFeishuConfig((prev) => ({ ...prev, app_id: e.target.value }))}
+                  placeholder="cli_xxxxxx"
+                  className="input mt-1"
+                  autoComplete="off"
+                />
+              </div>
+              <div>
+                <label className="text-xs font-medium" style={{ color: 'var(--ink-700)' }}>
+                  APP_SECRET
+                </label>
+                <input
+                  type="password"
+                  value={feishuConfig.app_secret}
+                  onChange={(e) => setFeishuConfig((prev) => ({ ...prev, app_secret: e.target.value }))}
+                  placeholder="应用密钥"
+                  className="input mt-1"
+                  autoComplete="off"
+                />
+              </div>
+              <div>
+                <label className="text-xs font-medium" style={{ color: 'var(--ink-700)' }}>
+                  BASE_TOKEN
+                </label>
+                <input
+                  type="text"
+                  value={feishuConfig.base_token}
+                  onChange={(e) => setFeishuConfig((prev) => ({ ...prev, base_token: e.target.value }))}
+                  placeholder="多维表格 Base Token"
+                  className="input mt-1"
+                  autoComplete="off"
+                />
+              </div>
+              <div>
+                <label className="text-xs font-medium" style={{ color: 'var(--ink-700)' }}>
+                  TABLE_OVERVIEW
+                </label>
+                <input
+                  type="text"
+                  value={feishuConfig.table_overview}
+                  onChange={(e) => setFeishuConfig((prev) => ({ ...prev, table_overview: e.target.value }))}
+                  placeholder="视频数据总览表 ID"
+                  className="input mt-1"
+                  autoComplete="off"
+                />
+              </div>
+              <div>
+                <label className="text-xs font-medium" style={{ color: 'var(--ink-700)' }}>
+                  TABLE_TRACKING
+                </label>
+                <input
+                  type="text"
+                  value={feishuConfig.table_tracking}
+                  onChange={(e) => setFeishuConfig((prev) => ({ ...prev, table_tracking: e.target.value }))}
+                  placeholder="追踪视频时间序列表 ID"
+                  className="input mt-1"
+                  autoComplete="off"
+                />
+              </div>
+
+              {/* 帮助提示 */}
+              <div className="text-[11px] leading-relaxed" style={{ color: 'var(--ink-500)' }}>
+                凭证获取请参考
+                <a
+                  href="https://open.feishu.cn/app"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="ml-1 underline"
+                  style={{ color: 'var(--gold-600)' }}
+                >
+                  飞书开放平台 →
+                </a>
+              </div>
+
+              {/* 提示信息 */}
+              {feishuMsg && (
+                <div
+                  className="rounded-lg px-3 py-2 text-xs"
+                  style={{
+                    backgroundColor: feishuMsg.ok ? '#f0fdf4' : '#fef2f2',
+                    color: feishuMsg.ok ? '#15803d' : '#b91c1c',
+                  }}
+                >
+                  {feishuMsg.ok ? '✅ ' : '❌ '}
+                  {feishuMsg.message}
+                </div>
+              )}
+
+              {/* 操作按钮 */}
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  className="btn-gold flex-1 text-xs"
+                  onClick={handleSaveFeishu}
+                  disabled={savingFeishu}
+                >
+                  {savingFeishu ? '保存中...' : '保存配置'}
+                </button>
+                <button
+                  type="button"
+                  className="btn-ghost flex-1 text-xs"
+                  onClick={handleTestFeishu}
+                  disabled={testingFeishu}
+                >
+                  {testingFeishu ? '测试中...' : '测试连接'}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* ===== Telegram 配置卡片 ===== */}
+          <div
+            className="rounded-xl border p-4"
+            style={{ borderColor: 'var(--gold-200)', backgroundColor: 'var(--gold-50)' }}
+          >
+            <div className="mb-3 flex items-center gap-2">
+              <span
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-base"
+                style={{ backgroundColor: 'var(--gold-100)' }}
+              >
+                ✈️
+              </span>
+              <div>
+                <div className="text-sm font-semibold" style={{ color: 'var(--ink-900)' }}>
+                  Telegram
+                </div>
+                <div className="text-[10px]" style={{ color: 'var(--ink-500)' }}>
+                  Bot 推送 · 消息通知
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <div>
+                <label className="text-xs font-medium" style={{ color: 'var(--ink-700)' }}>
+                  Bot Token
+                </label>
+                <input
+                  type="password"
+                  value={telegramConfig.bot_token}
+                  onChange={(e) => setTelegramConfig((prev) => ({ ...prev, bot_token: e.target.value }))}
+                  placeholder="123456:ABC-DEF..."
+                  className="input mt-1"
+                  autoComplete="off"
+                />
+              </div>
+              <div>
+                <label className="text-xs font-medium" style={{ color: 'var(--ink-700)' }}>
+                  Chat ID
+                </label>
+                <input
+                  type="text"
+                  value={telegramConfig.chat_id}
+                  onChange={(e) => setTelegramConfig((prev) => ({ ...prev, chat_id: e.target.value }))}
+                  placeholder="接收消息的会话 ID"
+                  className="input mt-1"
+                  autoComplete="off"
+                />
+              </div>
+
+              {/* 帮助提示 */}
+              <div className="text-[11px] leading-relaxed" style={{ color: 'var(--ink-500)' }}>
+                通过
+                <a
+                  href="https://t.me/BotFather"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mx-1 underline"
+                  style={{ color: 'var(--gold-600)' }}
+                >
+                  @BotFather
+                </a>
+                创建 Bot 获取 Token，并向 Bot 发送消息后获取 Chat ID
+              </div>
+
+              {/* 提示信息 */}
+              {telegramMsg && (
+                <div
+                  className="rounded-lg px-3 py-2 text-xs"
+                  style={{
+                    backgroundColor: telegramMsg.ok ? '#f0fdf4' : '#fef2f2',
+                    color: telegramMsg.ok ? '#15803d' : '#b91c1c',
+                  }}
+                >
+                  {telegramMsg.ok ? '✅ ' : '❌ '}
+                  {telegramMsg.message}
+                </div>
+              )}
+
+              {/* 操作按钮 */}
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  className="btn-gold flex-1 text-xs"
+                  onClick={handleSaveTelegram}
+                  disabled={savingTelegram}
+                >
+                  {savingTelegram ? '保存中...' : '保存配置'}
+                </button>
+                <button
+                  type="button"
+                  className="btn-ghost flex-1 text-xs"
+                  onClick={handleTestTelegram}
+                  disabled={testingTelegram}
+                >
+                  {testingTelegram ? '测试中...' : '测试连接'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* ===== 通知类型开关区域 ===== */}
+        <div className="mt-5">
+          <h3 className="text-xs font-semibold" style={{ color: 'var(--ink-700)' }}>
+            通知类型
+          </h3>
+          <p className="mt-1 text-[11px]" style={{ color: 'var(--ink-500)' }}>
+            为每种通知类型选择推送渠道（飞书 / Telegram）
+          </p>
+
+          <div className="mt-3 overflow-hidden rounded-lg border" style={{ borderColor: 'var(--ink-100)' }}>
+            {/* 表头 */}
+            <div
+              className="grid grid-cols-12 gap-2 px-4 py-2 text-[11px] font-medium"
+              style={{ backgroundColor: 'var(--ink-50)', color: 'var(--ink-500)' }}
+            >
+              <div className="col-span-6">通知类型</div>
+              <div className="col-span-3 text-center">飞书</div>
+              <div className="col-span-3 text-center">Telegram</div>
+            </div>
+
+            {/* 数据采集结果 */}
+            <div className="grid grid-cols-12 items-center gap-2 border-t px-4 py-3" style={{ borderColor: 'var(--ink-100)' }}>
+              <div className="col-span-6">
+                <div className="text-sm font-medium" style={{ color: 'var(--ink-900)' }}>数据采集结果</div>
+                <div className="mt-0.5 text-[11px]" style={{ color: 'var(--ink-500)' }}>视频数据采集完成后推送</div>
+              </div>
+              <div className="col-span-3 flex justify-center">
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={notifySwitches.data_collection.feishu}
+                  onClick={() => handleToggleNotifySwitch('data_collection', 'feishu')}
+                  className="relative inline-flex h-6 w-11 items-center rounded-full transition-colors"
+                  style={{ backgroundColor: notifySwitches.data_collection.feishu ? 'var(--gold-400)' : 'var(--ink-300)' }}
+                >
+                  <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${notifySwitches.data_collection.feishu ? 'translate-x-6' : 'translate-x-1'}`} />
+                </button>
+              </div>
+              <div className="col-span-3 flex justify-center">
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={notifySwitches.data_collection.telegram}
+                  onClick={() => handleToggleNotifySwitch('data_collection', 'telegram')}
+                  className="relative inline-flex h-6 w-11 items-center rounded-full transition-colors"
+                  style={{ backgroundColor: notifySwitches.data_collection.telegram ? 'var(--gold-400)' : 'var(--ink-300)' }}
+                >
+                  <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${notifySwitches.data_collection.telegram ? 'translate-x-6' : 'translate-x-1'}`} />
+                </button>
+              </div>
+            </div>
+
+            {/* 爆款告警 */}
+            <div className="grid grid-cols-12 items-center gap-2 border-t px-4 py-3" style={{ borderColor: 'var(--ink-100)' }}>
+              <div className="col-span-6">
+                <div className="text-sm font-medium" style={{ color: 'var(--ink-900)' }}>爆款告警</div>
+                <div className="mt-0.5 text-[11px]" style={{ color: 'var(--ink-500)' }}>内容互动率超过阈值时立即推送</div>
+              </div>
+              <div className="col-span-3 flex justify-center">
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={notifySwitches.hot_alert.feishu}
+                  onClick={() => handleToggleNotifySwitch('hot_alert', 'feishu')}
+                  className="relative inline-flex h-6 w-11 items-center rounded-full transition-colors"
+                  style={{ backgroundColor: notifySwitches.hot_alert.feishu ? 'var(--gold-400)' : 'var(--ink-300)' }}
+                >
+                  <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${notifySwitches.hot_alert.feishu ? 'translate-x-6' : 'translate-x-1'}`} />
+                </button>
+              </div>
+              <div className="col-span-3 flex justify-center">
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={notifySwitches.hot_alert.telegram}
+                  onClick={() => handleToggleNotifySwitch('hot_alert', 'telegram')}
+                  className="relative inline-flex h-6 w-11 items-center rounded-full transition-colors"
+                  style={{ backgroundColor: notifySwitches.hot_alert.telegram ? 'var(--gold-400)' : 'var(--ink-300)' }}
+                >
+                  <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${notifySwitches.hot_alert.telegram ? 'translate-x-6' : 'translate-x-1'}`} />
+                </button>
+              </div>
+            </div>
+
+            {/* 登录态过期 */}
+            <div className="grid grid-cols-12 items-center gap-2 border-t px-4 py-3" style={{ borderColor: 'var(--ink-100)' }}>
+              <div className="col-span-6">
+                <div className="text-sm font-medium" style={{ color: 'var(--ink-900)' }}>登录态过期</div>
+                <div className="mt-0.5 text-[11px]" style={{ color: 'var(--ink-500)' }}>平台账号凭证过期需重新授权时推送</div>
+              </div>
+              <div className="col-span-3 flex justify-center">
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={notifySwitches.login_expired.feishu}
+                  onClick={() => handleToggleNotifySwitch('login_expired', 'feishu')}
+                  className="relative inline-flex h-6 w-11 items-center rounded-full transition-colors"
+                  style={{ backgroundColor: notifySwitches.login_expired.feishu ? 'var(--gold-400)' : 'var(--ink-300)' }}
+                >
+                  <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${notifySwitches.login_expired.feishu ? 'translate-x-6' : 'translate-x-1'}`} />
+                </button>
+              </div>
+              <div className="col-span-3 flex justify-center">
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={notifySwitches.login_expired.telegram}
+                  onClick={() => handleToggleNotifySwitch('login_expired', 'telegram')}
+                  className="relative inline-flex h-6 w-11 items-center rounded-full transition-colors"
+                  style={{ backgroundColor: notifySwitches.login_expired.telegram ? 'var(--gold-400)' : 'var(--ink-300)' }}
+                >
+                  <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${notifySwitches.login_expired.telegram ? 'translate-x-6' : 'translate-x-1'}`} />
+                </button>
+              </div>
+            </div>
+
+            {/* 预测更新 */}
+            <div className="grid grid-cols-12 items-center gap-2 border-t px-4 py-3" style={{ borderColor: 'var(--ink-100)' }}>
+              <div className="col-span-6">
+                <div className="text-sm font-medium" style={{ color: 'var(--ink-900)' }}>预测更新</div>
+                <div className="mt-0.5 text-[11px]" style={{ color: 'var(--ink-500)' }}>视频增长预测结果更新时推送</div>
+              </div>
+              <div className="col-span-3 flex justify-center">
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={notifySwitches.prediction_update.feishu}
+                  onClick={() => handleToggleNotifySwitch('prediction_update', 'feishu')}
+                  className="relative inline-flex h-6 w-11 items-center rounded-full transition-colors"
+                  style={{ backgroundColor: notifySwitches.prediction_update.feishu ? 'var(--gold-400)' : 'var(--ink-300)' }}
+                >
+                  <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${notifySwitches.prediction_update.feishu ? 'translate-x-6' : 'translate-x-1'}`} />
+                </button>
+              </div>
+              <div className="col-span-3 flex justify-center">
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={notifySwitches.prediction_update.telegram}
+                  onClick={() => handleToggleNotifySwitch('prediction_update', 'telegram')}
+                  className="relative inline-flex h-6 w-11 items-center rounded-full transition-colors"
+                  style={{ backgroundColor: notifySwitches.prediction_update.telegram ? 'var(--gold-400)' : 'var(--ink-300)' }}
+                >
+                  <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${notifySwitches.prediction_update.telegram ? 'translate-x-6' : 'translate-x-1'}`} />
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 

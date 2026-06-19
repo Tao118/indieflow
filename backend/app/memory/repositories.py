@@ -28,6 +28,8 @@ from app.memory.models import (
     Task,
     TeamPermission,
     User,
+    VideoTracking,
+    VideoTrackingMeta,
 )
 
 
@@ -824,3 +826,251 @@ class PermissionRepository:
         )
         result = await self.session.execute(stmt)
         return list(result.scalars().all())
+
+
+# ===========================================================================
+# 视频追踪与统计
+# ===========================================================================
+class VideoTrackingRepository:
+    """视频追踪数据点数据访问。"""
+
+    def __init__(self, session: AsyncSession) -> None:
+        self.session = session
+
+    async def get_by_id(self, tracking_id: int) -> Optional[VideoTracking]:
+        """按主键查询追踪数据点。"""
+        return await self.session.get(VideoTracking, tracking_id)
+
+    async def create(
+        self,
+        platform: str,
+        video_title: str,
+        publish_date: str,
+        hours_since_publish: float = 0.0,
+        plays: int = 0,
+        likes: int = 0,
+        comments: int = 0,
+        shares: int = 0,
+        favorites: int = 0,
+        ctr5s: Optional[float] = None,
+        avg_duration_sec: Optional[float] = None,
+        engagement_rate: float = 0.0,
+        plays_per_hour: float = 0.0,
+        cumulative_growth: int = 0,
+        predicted_final_plays: Optional[int] = None,
+        predicted_tier: Optional[str] = None,
+        confidence: Optional[float] = None,
+        checkpoint_time: Optional[datetime] = None,
+    ) -> VideoTracking:
+        """创建视频追踪数据点。"""
+        tracking = VideoTracking(
+            platform=platform,
+            video_title=video_title,
+            publish_date=publish_date,
+            hours_since_publish=hours_since_publish,
+            plays=plays,
+            likes=likes,
+            comments=comments,
+            shares=shares,
+            favorites=favorites,
+            ctr5s=ctr5s,
+            avg_duration_sec=avg_duration_sec,
+            engagement_rate=engagement_rate,
+            plays_per_hour=plays_per_hour,
+            cumulative_growth=cumulative_growth,
+            predicted_final_plays=predicted_final_plays,
+            predicted_tier=predicted_tier,
+            confidence=confidence,
+            checkpoint_time=checkpoint_time or datetime.utcnow(),
+        )
+        self.session.add(tracking)
+        await self.session.flush()
+        await self.session.refresh(tracking)
+        return tracking
+
+    async def get_by_video(
+        self,
+        platform: str,
+        video_title: str,
+        limit: int = 500,
+    ) -> list[VideoTracking]:
+        """查询某视频的所有追踪数据点（按检查时间升序）。"""
+        stmt = (
+            select(VideoTracking)
+            .where(
+                VideoTracking.platform == platform,
+                VideoTracking.video_title == video_title,
+            )
+            .order_by(VideoTracking.checkpoint_time)
+            .limit(limit)
+        )
+        result = await self.session.execute(stmt)
+        return list(result.scalars().all())
+
+    async def get_latest(
+        self,
+        platform: str,
+        video_title: str,
+    ) -> Optional[VideoTracking]:
+        """查询某视频的最新追踪数据点。"""
+        stmt = (
+            select(VideoTracking)
+            .where(
+                VideoTracking.platform == platform,
+                VideoTracking.video_title == video_title,
+            )
+            .order_by(desc(VideoTracking.checkpoint_time))
+            .limit(1)
+        )
+        result = await self.session.execute(stmt)
+        return result.scalar_one_or_none()
+
+    async def get_by_platform(
+        self,
+        platform: str,
+        limit: int = 500,
+    ) -> list[VideoTracking]:
+        """按平台查询追踪数据点。"""
+        stmt = (
+            select(VideoTracking)
+            .where(VideoTracking.platform == platform)
+            .order_by(desc(VideoTracking.checkpoint_time))
+            .limit(limit)
+        )
+        result = await self.session.execute(stmt)
+        return list(result.scalars().all())
+
+    async def update(
+        self,
+        tracking_id: int,
+        **fields: object,
+    ) -> Optional[VideoTracking]:
+        """更新追踪数据点字段。"""
+        tracking = await self.get_by_id(tracking_id)
+        if tracking is None:
+            return None
+        for key, value in fields.items():
+            if hasattr(tracking, key) and value is not None:
+                setattr(tracking, key, value)
+        await self.session.flush()
+        await self.session.refresh(tracking)
+        return tracking
+
+    async def delete(self, tracking_id: int) -> bool:
+        """删除追踪数据点。返回是否实际删除。"""
+        tracking = await self.get_by_id(tracking_id)
+        if tracking is None:
+            return False
+        await self.session.delete(tracking)
+        await self.session.flush()
+        return True
+
+
+class VideoTrackingMetaRepository:
+    """视频追踪元信息数据访问。"""
+
+    def __init__(self, session: AsyncSession) -> None:
+        self.session = session
+
+    async def get_by_id(self, meta_id: int) -> Optional[VideoTrackingMeta]:
+        """按主键查询追踪元信息。"""
+        return await self.session.get(VideoTrackingMeta, meta_id)
+
+    async def create(
+        self,
+        platform: str,
+        video_title: str,
+        publish_date: str,
+        baseline_plays: int = 0,
+        tracking_active: bool = True,
+        tracking_started: Optional[datetime] = None,
+    ) -> VideoTrackingMeta:
+        """创建视频追踪元信息。"""
+        meta = VideoTrackingMeta(
+            platform=platform,
+            video_title=video_title,
+            publish_date=publish_date,
+            baseline_plays=baseline_plays,
+            tracking_active=tracking_active,
+            tracking_started=tracking_started or datetime.utcnow(),
+        )
+        self.session.add(meta)
+        await self.session.flush()
+        await self.session.refresh(meta)
+        return meta
+
+    async def get_by_video(
+        self,
+        platform: str,
+        video_title: str,
+    ) -> Optional[VideoTrackingMeta]:
+        """按平台与视频标题查询追踪元信息（单条）。"""
+        stmt = select(VideoTrackingMeta).where(
+            VideoTrackingMeta.platform == platform,
+            VideoTrackingMeta.video_title == video_title,
+        )
+        result = await self.session.execute(stmt)
+        return result.scalar_one_or_none()
+
+    async def get_active(self, limit: int = 500) -> list[VideoTrackingMeta]:
+        """查询所有处于活跃追踪状态的元信息。"""
+        stmt = (
+            select(VideoTrackingMeta)
+            .where(VideoTrackingMeta.tracking_active.is_(True))
+            .order_by(desc(VideoTrackingMeta.tracking_started))
+            .limit(limit)
+        )
+        result = await self.session.execute(stmt)
+        return list(result.scalars().all())
+
+    async def get_by_platform(
+        self,
+        platform: str,
+        limit: int = 500,
+    ) -> list[VideoTrackingMeta]:
+        """按平台查询追踪元信息。"""
+        stmt = (
+            select(VideoTrackingMeta)
+            .where(VideoTrackingMeta.platform == platform)
+            .order_by(desc(VideoTrackingMeta.tracking_started))
+            .limit(limit)
+        )
+        result = await self.session.execute(stmt)
+        return list(result.scalars().all())
+
+    async def update_tracking_active(
+        self,
+        meta_id: int,
+        tracking_active: bool,
+    ) -> Optional[VideoTrackingMeta]:
+        """更新追踪活跃状态。"""
+        meta = await self.get_by_id(meta_id)
+        if meta is None:
+            return None
+        meta.tracking_active = tracking_active
+        await self.session.flush()
+        await self.session.refresh(meta)
+        return meta
+
+    async def update_baseline(
+        self,
+        meta_id: int,
+        baseline_plays: int,
+    ) -> Optional[VideoTrackingMeta]:
+        """更新基线播放量。"""
+        meta = await self.get_by_id(meta_id)
+        if meta is None:
+            return None
+        meta.baseline_plays = baseline_plays
+        await self.session.flush()
+        await self.session.refresh(meta)
+        return meta
+
+    async def delete(self, meta_id: int) -> bool:
+        """删除追踪元信息。返回是否实际删除。"""
+        meta = await self.get_by_id(meta_id)
+        if meta is None:
+            return False
+        await self.session.delete(meta)
+        await self.session.flush()
+        return True

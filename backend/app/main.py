@@ -6,6 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.database import engine
+from app.api import comment_rpa, prediction
 from app.routers import (
     agents,
     matrix,
@@ -54,6 +55,8 @@ app.include_router(privacy.router, prefix="/api", tags=["privacy"])
 app.include_router(settings.router, prefix="/api", tags=["settings"])
 app.include_router(matrix.router, prefix="/api", tags=["matrix"])
 app.include_router(mcn.router, prefix="/api", tags=["mcn"])
+app.include_router(comment_rpa.router, prefix="/api", tags=["comments"])
+app.include_router(prediction.router, prefix="/api", tags=["prediction"])
 
 
 @app.get("/health")
